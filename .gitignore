@@ -1,0 +1,7 @@
+# yours: never published
+agents.json
+data/
+demo/
+__pycache__/
+*.pyc
+.DS_Store

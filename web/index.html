@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local AI agent dashboard</title>
+<meta name="description" content="A live, local dashboard for managing AI agents: what every Claude Code agent is doing now, what it costs, when it runs and what waits for you.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 30 14v15H2V14z' fill='%232a78d6'/%3E%3Crect x='12' y='18' width='8' height='11' fill='%23ffe9a8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="live.css">
+</head>
+<body>
+<header>
+  <h1 id="title">Agents</h1>
+  <span class="sub" id="gen">loading…</span>
+  <span id="hostpills"></span>
+  <button id="refresh" title="Probe every machine now">Refresh now</button>
+  <nav class="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="usage">Usage</button>
+    <button data-tab="schedule">Schedule</button>
+    <button data-tab="live">Live house</button>
+  </nav>
+</header>
+<div id="tab-live" class="hidden"></div>
+<main>
+  <div id="tab-overview">
+    <section>
+      <h2>Limits by account</h2>
+      <p class="note">Each Claude subscription has its own 5-hour and weekly limit, shared by every agent (and person) signed in to it.
+        The % come from the rate-limit data Claude sends with each run, so they are as of the last run on that account.
+        Accounts are told apart by the time their week resets. Logins are never read.</p>
+      <div class="grid-accounts" id="accounts"></div>
+    </section>
+    <section>
+      <div class="kpis" id="kpis"></div>
+    </section>
+    <section class="layout">
+      <div class="card">
+        <h2>All agents</h2>
+        <p class="note">Grouped by team. Click an agent for details. The icon shows how its last run and its background job are doing; the number is the notional $ over 7 days.</p>
+        <div class="toolbar"><input id="filter" placeholder="Filter agents…" style="font:inherit;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-primary);width:220px">
+          <span class="sp"></span><button id="expandall">Expand all</button><button id="collapseall">Collapse all</button></div>
+        <div class="tree" id="tree"></div>
+      </div>
+      <div class="card detail" id="detail"><p class="muted">Select an agent in the tree.</p></div>
+    </section>
+  </div>
+
+  <div id="tab-usage" class="hidden">
+    <section>
+      <h2>Usage over time</h2>
+      <p class="note"><b>Notional $</b> is Claude Code's own list-price estimate of each run. On a subscription login nothing is billed: read it as how much of the plan the run used.
+        <b>Tokens</b> count everything Claude processed (new input, output, cache writes and cache reads). Cache reads dominate long runs and cost much less than new input.</p>
+      <div class="card">
+        <div class="toolbar"><b>Per day, by team</b><span class="sp"></span>
+          <button data-metric="cost" class="on">Notional $</button><button data-metric="tok">Tokens</button><button data-metric="runs">Runs</button>
+          <button class="tbl" data-target="daily">Table</button></div>
+        <div id="daily"></div>
+      </div>
+    </section>
+    <section class="two">
+      <div class="card">
+        <div class="toolbar"><b>Per week, by team</b><span class="sp"></span><button class="tbl" data-target="weekly">Table</button></div>
+        <div id="weekly"></div>
+      </div>
+      <div class="card">
+        <div class="toolbar"><b>Weekly limit used, per account</b><span class="sp"></span><button class="tbl" data-target="utilchart">Table</button></div>
+        <p class="note" style="margin-bottom:4px">Each point is one agent run's reading of its account's weekly limit. The line starts again when the week resets.</p>
+        <div id="utilchart"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="toolbar"><b>Totals by agent</b><span class="sp"></span><span class="small">sorted by notional $ over 7 days</span></div>
+      <div id="agenttable"></div>
+    </section>
+  </div>
+
+  <div id="tab-schedule" class="hidden">
+    <section class="card" style="margin-bottom:18px">
+      <h2>Weekly limit: where heavy agents could move</h2>
+      <p class="note">Moving a run to another hour does not help the <b>weekly</b> limit: every run counts whatever its time. For the weekly limit the lever is which <b>account</b> an agent runs on.
+        Capacity is estimated per account: the weekly % Claude reported against the notional $ of the agent runs logged since that week began.
+        It comes out low if you also use that account yourself, or other things share it. Suggestions only: nothing here changes how an agent runs.</p>
+      <div id="reloc"></div>
+    </section>
+    <section>
+      <h2>5-hour limit: busy times per account</h2>
+      <p class="note">Each heat-map shows one Claude account's average notional $ per hour over the last 4 weeks, by weekday and hour, with each run spread over its duration.
+        Limits are per account, so moving an agent only helps if it moves to hours when <i>its own account</i> is quiet. Suggestions only.</p>
+      <div id="sched"></div>
+    </section>
+    <section class="card">
+      <div class="toolbar"><b>Agent timetable</b><span class="sp"></span><span class="small">avg notional $ per day in each hour, last 4 weeks; rows grouped by account</span></div>
+      <div id="timetable"></div>
+    </section>
+  </div>
+</main>
+<div id="tip"></div>
+<script src="app.js"></script>
+<script src="desk.js"></script>
+<script src="live.js"></script>
+</body>
+</html>

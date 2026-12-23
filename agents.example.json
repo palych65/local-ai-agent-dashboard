@@ -1,0 +1,61 @@
+{
+  "title": "Agents",
+  "machines": [
+    { "id": "laptop", "name": "Laptop", "desc": "This computer" },
+    { "id": "server", "name": "Home server", "desc": "Runs the night jobs", "ssh": "me@server.local", "handoffs": ["~/agents/handoffs.jsonl"] }
+  ],
+  "teams": [
+    { "id": "Engineering", "name": "Engineering" },
+    { "id": "Finance", "name": "Finance", "private": true }
+  ],
+  "agents": [
+    {
+      "team": "Engineering",
+      "id": "bug-fixer",
+      "name": "Bug fixer",
+      "machine": "laptop",
+      "what": "Reproduces a bug, writes a failing test, then fixes it.",
+      "model": "claude-opus-5-6",
+      "account": "Main",
+      "schedule": "weekdays 09:00",
+      "runs": "~/agents/bug-fixer/logs/run-*.jsonl",
+      "instructions": "~/agents/bug-fixer/INSTRUCTIONS.md",
+      "inbox": "~/agents/bug-fixer/inbox",
+      "todo": "~/agents/bug-fixer/TODO.md",
+      "inputs": ["Issue tracker", "The code"],
+      "outputs": ["Pull requests"]
+    },
+    {
+      "team": "Engineering",
+      "id": "my-sessions",
+      "name": "My own Claude Code sessions",
+      "machine": "laptop",
+      "what": "Everything I do in Claude Code by hand.",
+      "event_driven": true,
+      "runs": "~/.claude/projects/*/*.jsonl"
+    },
+    {
+      "team": "Finance",
+      "id": "bookkeeper",
+      "name": "Bookkeeper",
+      "machine": "server",
+      "what": "Matches payments to invoices.",
+      "model": "claude-opus-5-6",
+      "account": "Main",
+      "schedule": "daily 05:30",
+      "label": "com.example.bookkeeper",
+      "runs": "~/agents/bookkeeper/logs/run-*.jsonl"
+    },
+    {
+      "team": "Finance",
+      "id": "backup",
+      "name": "Backup",
+      "machine": "server",
+      "kind": "script",
+      "what": "Copies the ledger to a second place every night.",
+      "schedule": "daily 03:00",
+      "label": "com.example.backup",
+      "log": "~/agents/backup/backup.log"
+    }
+  ]
+}
